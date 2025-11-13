@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Templates Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2d2d2d;
+            --bg-tertiary: #3a3a3a;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --border-color: #4a4a4a;
+            --accent-color: #0066cc;
+            --hover-color: #4a4a4a;
+            --code-bg: #1e1e1e;
+            --success-color: #4caf50;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f5f5f5;
+            --bg-tertiary: #e0e0e0;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --border-color: #d0d0d0;
+            --accent-color: #0066cc;
+            --hover-color: #e8e8e8;
+            --code-bg: #f8f8f8;
+            --success-color: #4caf50;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .header {
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            transition: background-color 0.3s ease;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-wrapper {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            background-color: var(--bg-secondary);
+        }
+
+        .dropdown-wrapper {
+            flex: 2;
+            min-width: 300px;
+            position: relative;
+        }
+
+        .custom-select {
+            position: relative;
+            width: 100%;
+        }
+
+        .select-button {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .select-button:hover {
+            background-color: var(--hover-color);
+        }
+
+        .select-button::after {
+            content: '▼';
+            font-size: 0.8rem;
+            transition: transform 0.3s ease;
+        }
+
+        .select-button.active::after {
+            transform: rotate(180deg);
+        }
+
+        .select-dropdown {
+            position: absolute;
+            top: calc(100% + 0.5rem);
+            left: 0;
+            right: 0;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            max-height: 400px;
+            overflow-y: auto;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .select-dropdown.active {
+            display: block;
+        }
+
+        .select-group-label {
+            padding: 0.75rem 1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background-color: var(--bg-secondary);
+            position: sticky;
+            top: 0;
+        }
+
+        .select-option {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .select-option:hover {
+            background-color: var(--hover-color);
+            border-left-color: var(--accent-color);
+        }
+
+        .select-option.selected {
+            background-color: var(--hover-color);
+            border-left-color: var(--accent-color);
+        }
+
+        .select-option.hidden {
+            display: none;
+        }
+
+        .control-button {
+            padding: 0.75rem 1.25rem;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .control-button:hover {
+            background-color: var(--hover-color);
+            border-color: var(--accent-color);
+        }
+
+        .language-select {
+            padding: 0.75rem 1rem;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .language-select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .section {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .copy-button {
+            padding: 0.5rem 1rem;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .copy-button:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .copy-button.copied {
+            background-color: var(--success-color);
+        }
+
+        .preview-container {
+            background-color: #ffffff;
+            border-radius: 8px;
+            padding: 2rem;
+            min-height: 400px;
+            transition: background-color 0.3s ease;
+        }
+
+        [data-theme="dark"] .preview-container {
+            background-color: #1a1a1a;
+        }
+
+        [data-theme="dark"] .preview-container * {
+            color-scheme: dark;
+        }
+
+        /* Apply theme-aware colors to email content */
+        [data-theme="dark"] .preview-container table,
+        [data-theme="dark"] .preview-container tbody,
+        [data-theme="dark"] .preview-container tr,
+        [data-theme="dark"] .preview-container td {
+            background-color: #1a1a1a !important;
+            color: #e0e0e0 !important;
+        }
+
+        [data-theme="dark"] .preview-container div[style*="color:#131517"],
+        [data-theme="dark"] .preview-container div[style*="color: #131517"] {
+            color: #e0e0e0 !important;
+        }
+
+        [data-theme="dark"] .preview-container div[style*="color:#737577"],
+        [data-theme="dark"] .preview-container div[style*="color: #737577"] {
+            color: #b0b0b0 !important;
+        }
+
+        [data-theme="light"] .preview-container table,
+        [data-theme="light"] .preview-container tbody,
+        [data-theme="light"] .preview-container tr,
+        [data-theme="light"] .preview-container td {
+            background-color: #ffffff !important;
+            color: #131517 !important;
+        }
+
+        .text-content {
+            background-color: var(--code-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            white-space: pre-wrap;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            overflow-x: auto;
+            color: var(--text-primary);
+        }
+
+        .code-content {
+            background-color: var(--code-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            overflow-x: auto;
+            position: relative;
+        }
+
+        .code-content pre {
+            margin: 0;
+            color: var(--text-primary);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .error {
+            background-color: #ff4444;
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--hover-color);
+        }
+
+        /* Theme Toggle Icon */
+        .theme-icon {
+            font-size: 1.2rem;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 1rem;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .search-wrapper,
+            .dropdown-wrapper {
+                min-width: 100%;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .section {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Emails</h1>
+        <div class="controls">
+            <div class="search-wrapper">
+                <input type="text" id="searchInput" class="search-input" placeholder="Search emails...">
+            </div>
+            <div class="dropdown-wrapper">
+                <div class="custom-select">
+                    <button class="select-button" id="selectButton">
+                        <span id="selectedEmail">Select an email...</span>
+                    </button>
+                    <div class="select-dropdown" id="selectDropdown">
+                        <!-- Options will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+            <select class="language-select" id="languageSelect">
+                <option value="en">en</option>
+                <option value="es">es</option>
+                <option value="fr">fr</option>
+                <option value="de">de</option>
+            </select>
+            <button class="control-button" id="previewButton">
+                <span>▶</span>
+            </button>
+            <button class="control-button" id="themeToggle">
+                <span class="theme-icon" id="themeIcon">☀️</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="content">
+            <div class="loading">
+                Select an email template from the dropdown above to view it
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Email catalog with all templates organized by category
+        const emailCatalog = {
+            "Auth": [
+                { file: "auth-confirm-email-change.html", name: "Auth - Confirm Email Change" },
+                { file: "auth-enter-sudo-mode.html", name: "Auth - Enter Sudo Mode" },
+                { file: "auth-new-passkey-added.html", name: "Auth - New Passkey Added" },
+                { file: "auth-password-reset.html", name: "Auth - Password Reset" },
+                { file: "auth-sign-in.html", name: "Auth - Sign In" },
+                { file: "auth-verify-email.html", name: "Auth - Verify Email" }
+            ],
+            "Blank": [
+                { file: "blank-markdown.html", name: "Blank - Markdown" },
+                { file: "blank-markdown-cta.html", name: "Blank - Markdown + CTA" },
+                { file: "blank-simple.html", name: "Blank - Simple" }
+            ],
+            "Calendar": [
+                { file: "calendar-event-approved-notification.html", name: "Calendar - Event Approved Notification" },
+                { file: "calendar-event-rejected-notification.html", name: "Calendar - Event Rejected Notification" },
+                { file: "calendar-event-rejected-notification-custom-message.html", name: "Calendar - Event Rejected Notification (custom message)" },
+                { file: "calendar-event-submitted-notification.html", name: "Calendar - Event Submitted Notification" },
+                { file: "calendar-new-subscriber.html", name: "Calendar - New Subscriber" },
+                { file: "calendar-post.html", name: "Calendar - Post" },
+                { file: "calendar-to-new-admin.html", name: "Calendar - To New Admin" }
+            ],
+            "Discover": [
+                { file: "discover-event-featured.html", name: "Discover - Event Featured" },
+                { file: "discover-post.html", name: "Discover - Post" },
+                { file: "discover-welcome-to-sf.html", name: "Discover - Welcome to SF" }
+            ],
+            "Event": [
+                { file: "event-blast-no-subject.html", name: "Event - Blast (No Subject)" },
+                { file: "event-blast-subject.html", name: "Event - Blast (Subject)" },
+                { file: "event-canceled.html", name: "Event - Canceled" },
+                { file: "event-canceled-custom-message.html", name: "Event - Canceled (Custom Message)" },
+                { file: "event-canceled-for-manager.html", name: "Event - Canceled (For Manager)" },
+                { file: "event-canceled-for-non-manager-host.html", name: "Event - Canceled (For Non-Manager Host)" },
+                { file: "event-canceled-with-refund-issues.html", name: "Event - Canceled (With Refund Issues)" },
+                { file: "event-chat-started.html", name: "Event - Chat Started" },
+                { file: "event-cohost-invitation.html", name: "Event - Cohost Invitation" },
+                { file: "event-contact-event-host.html", name: "Event - Contact Event Host" },
+                { file: "event-created.html", name: "Event - Created" },
+                { file: "event-feedback-survey.html", name: "Event - Feedback Survey" },
+                { file: "event-guest-canceled-registration.html", name: "Event - Guest Canceled Registration" },
+                { file: "event-guest-declined-invitation.html", name: "Event - Guest Declined Invitation" },
+                { file: "event-guest-left-waitlist.html", name: "Event - Guest Left Waitlist" },
+                { file: "event-guest-registered.html", name: "Event - Guest Registered" },
+                { file: "event-has-issue.html", name: "Event - Has Issue" },
+                { file: "event-invitation.html", name: "Event - Invitation" },
+                { file: "event-new-feedback.html", name: "Event - New Feedback" },
+                { file: "event-prompt-host-to-complete-profile.html", name: "Event - Prompt Host to Complete Profile" },
+                { file: "event-refund-multiple-ticket-types.html", name: "Event - Refund (Multiple Ticket Types)" },
+                { file: "event-refund-single-ticket-type.html", name: "Event - Refund (Single Ticket Type)" },
+                { file: "event-registration-approved.html", name: "Event - Registration Approved" },
+                { file: "event-registration-confirmed.html", name: "Event - Registration Confirmed" },
+                { file: "event-registration-confirmed-paid.html", name: "Event - Registration Confirmed (Paid)" },
+                { file: "event-registration-confirmed-zoom.html", name: "Event - Registration Confirmed (Zoom)" },
+                { file: "event-registration-declined.html", name: "Event - Registration Declined" },
+                { file: "event-registration-status-change-waitlist.html", name: "Event - Registration Status Change (Waitlist)" },
+                { file: "event-reminder.html", name: "Event - Reminder" },
+                { file: "event-reminder-zoom.html", name: "Event - Reminder (Zoom)" },
+                { file: "event-tickets-updated.html", name: "Event - Tickets Updated" },
+                { file: "event-updated.html", name: "Event - Updated" }
+            ],
+            "EZXS Plus": [
+                { file: "ezxs-plus-receipt.html", name: "EZXS Plus - Receipt" },
+                { file: "ezxs-plus-welcome.html", name: "EZXS Plus - Welcome" }
+            ],
+            "Outbound": [
+                { file: "outbound-scraped-event.html", name: "Outbound - Scraped Event" }
+            ],
+            "Daily Activity": [
+                { file: "daily-activity.html", name: "Daily Activity" }
+            ]
+        };
+
+        // State management
+        let currentEmail = null;
+        let currentEmailData = null;
+
+        // DOM elements
+        const selectButton = document.getElementById('selectButton');
+        const selectDropdown = document.getElementById('selectDropdown');
+        const selectedEmailSpan = document.getElementById('selectedEmail');
+        const searchInput = document.getElementById('searchInput');
+        const languageSelect = document.getElementById('languageSelect');
+        const previewButton = document.getElementById('previewButton');
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const contentDiv = document.getElementById('content');
+
+        // Initialize the application
+        function init() {
+            populateDropdown();
+            loadThemePreference();
+            loadLanguagePreference();
+            setupEventListeners();
+            checkURLParams();
+        }
+
+        // Populate dropdown with categorized emails
+        function populateDropdown() {
+            let html = '';
+
+            for (const [category, emails] of Object.entries(emailCatalog)) {
+                html += `<div class="select-group-label">${category}</div>`;
+
+                emails.forEach(email => {
+                    html += `<div class="select-option" data-file="${email.file}" data-name="${email.name}">
+                        ${email.name}
+                    </div>`;
+                });
+            }
+
+            selectDropdown.innerHTML = html;
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Toggle dropdown
+            selectButton.addEventListener('click', (e) => {
+                e.stopPropagation();
+                selectDropdown.classList.toggle('active');
+                selectButton.classList.toggle('active');
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', () => {
+                selectDropdown.classList.remove('active');
+                selectButton.classList.remove('active');
+            });
+
+            // Handle option selection
+            selectDropdown.addEventListener('click', (e) => {
+                if (e.target.classList.contains('select-option')) {
+                    const file = e.target.dataset.file;
+                    const name = e.target.dataset.name;
+                    selectEmail(file, name);
+
+                    // Update selected state
+                    document.querySelectorAll('.select-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    e.target.classList.add('selected');
+                }
+            });
+
+            // Search functionality
+            searchInput.addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                const options = selectDropdown.querySelectorAll('.select-option');
+                const groupLabels = selectDropdown.querySelectorAll('.select-group-label');
+
+                options.forEach(option => {
+                    const name = option.dataset.name.toLowerCase();
+                    if (name.includes(searchTerm)) {
+                        option.classList.remove('hidden');
+                    } else {
+                        option.classList.add('hidden');
+                    }
+                });
+
+                // Hide group labels if all options in group are hidden
+                groupLabels.forEach(label => {
+                    let nextElement = label.nextElementSibling;
+                    let hasVisibleOptions = false;
+
+                    while (nextElement && !nextElement.classList.contains('select-group-label')) {
+                        if (!nextElement.classList.contains('hidden')) {
+                            hasVisibleOptions = true;
+                            break;
+                        }
+                        nextElement = nextElement.nextElementSibling;
+                    }
+
+                    label.style.display = hasVisibleOptions ? 'block' : 'none';
+                });
+            });
+
+            // Language selector
+            languageSelect.addEventListener('change', (e) => {
+                const language = e.target.value;
+                localStorage.setItem('preferredLanguage', language);
+                if (currentEmail) {
+                    loadEmail(currentEmail);
+                }
+            });
+
+            // Preview button
+            previewButton.addEventListener('click', () => {
+                if (currentEmail) {
+                    window.open(currentEmail, '_blank');
+                }
+            });
+
+            // Theme toggle
+            themeToggle.addEventListener('click', toggleTheme);
+        }
+
+        // Select and load an email
+        function selectEmail(file, name) {
+            selectedEmailSpan.textContent = name;
+            currentEmail = file;
+            loadEmail(file);
+            selectDropdown.classList.remove('active');
+            selectButton.classList.remove('active');
+
+            // Update URL
+            const url = new URL(window.location);
+            url.searchParams.set('email', file.replace('.html', ''));
+            window.history.pushState({}, '', url);
+        }
+
+        // Load and display email content
+        async function loadEmail(file) {
+            contentDiv.innerHTML = '<div class="loading">Loading email...</div>';
+
+            try {
+                const response = await fetch(file);
+                if (!response.ok) throw new Error('Failed to load email');
+
+                let html = await response.text();
+                currentEmailData = html;
+
+                // Apply theme-based logo swapping
+                html = applyThemeToEmail(html);
+
+                // Parse HTML to extract text version if it exists
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+
+                // Try to find text version in the HTML
+                let textVersion = 'Text version not available';
+                const textElements = doc.querySelectorAll('body');
+                if (textElements.length > 0) {
+                    textVersion = textElements[0].textContent.trim();
+                }
+
+                displayEmail(html, textVersion);
+            } catch (error) {
+                contentDiv.innerHTML = `<div class="error">Error loading email: ${error.message}</div>`;
+            }
+        }
+
+        // Apply theme-specific changes to email HTML
+        function applyThemeToEmail(html) {
+            const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+
+            // Swap logo based on theme
+            if (currentTheme === 'dark') {
+                // Replace LIGHTMODE or AI logo with DARKMODE
+                html = html.replace(/EZXS LOGO -LIGHTMODE\.svg/g, 'EZXS LOGO -DARKMODE.svg');
+                html = html.replace(/EZXS LOGO - AI\.svg/g, 'EZXS LOGO -DARKMODE.svg');
+            } else {
+                // Replace DARKMODE or AI logo with LIGHTMODE
+                html = html.replace(/EZXS LOGO -DARKMODE\.svg/g, 'EZXS LOGO -LIGHTMODE.svg');
+                html = html.replace(/EZXS LOGO - AI\.svg/g, 'EZXS LOGO -LIGHTMODE.svg');
+            }
+
+            return html;
+        }
+
+        // Display email in three sections
+        function displayEmail(htmlContent, textContent) {
+            const html = `
+                <div class="section">
+                    <div class="section-header">
+                        <h2 class="section-title">HTML Version</h2>
+                    </div>
+                    <div class="preview-container">
+                        ${htmlContent}
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-header">
+                        <h2 class="section-title">Text Version</h2>
+                        <button class="copy-button" onclick="copyText('text')">
+                            Copy
+                        </button>
+                    </div>
+                    <div class="text-content" id="textContent">${escapeHtml(textContent)}</div>
+                </div>
+
+                <div class="section">
+                    <div class="section-header">
+                        <h2 class="section-title">Raw HTML</h2>
+                        <button class="copy-button" onclick="copyText('html')">
+                            Copy
+                        </button>
+                    </div>
+                    <div class="code-content">
+                        <pre id="htmlContent">${escapeHtml(htmlContent)}</pre>
+                    </div>
+                </div>
+            `;
+
+            contentDiv.innerHTML = html;
+        }
+
+        // Copy text/code to clipboard
+        window.copyText = function(type) {
+            const content = type === 'text'
+                ? document.getElementById('textContent').textContent
+                : document.getElementById('htmlContent').textContent;
+
+            navigator.clipboard.writeText(content).then(() => {
+                const button = event.target;
+                const originalText = button.textContent;
+                button.textContent = 'Copied!';
+                button.classList.add('copied');
+
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        };
+
+        // Escape HTML for display
+        function escapeHtml(html) {
+            const div = document.createElement('div');
+            div.textContent = html;
+            return div.innerHTML;
+        }
+
+        // Theme management
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+
+            document.documentElement.setAttribute('data-theme', newTheme);
+            themeIcon.textContent = newTheme === 'light' ? '🌙' : '☀️';
+            localStorage.setItem('theme', newTheme);
+
+            // Reload current email to apply theme changes
+            if (currentEmail) {
+                loadEmail(currentEmail);
+            }
+        }
+
+        function loadThemePreference() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            themeIcon.textContent = savedTheme === 'light' ? '🌙' : '☀️';
+        }
+
+        function loadLanguagePreference() {
+            const savedLanguage = localStorage.getItem('preferredLanguage') || 'en';
+            languageSelect.value = savedLanguage;
+        }
+
+        // Check URL parameters for direct email loading
+        function checkURLParams() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const emailParam = urlParams.get('email');
+
+            if (emailParam) {
+                const emailFile = emailParam + '.html';
+
+                // Find the email in catalog
+                for (const [category, emails] of Object.entries(emailCatalog)) {
+                    const email = emails.find(e => e.file === emailFile);
+                    if (email) {
+                        selectEmail(email.file, email.name);
+
+                        // Update selected state
+                        const option = selectDropdown.querySelector(`[data-file="${email.file}"]`);
+                        if (option) {
+                            option.classList.add('selected');
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+
+        // Initialize when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    </script>
+</body>
+</html>
